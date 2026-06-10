@@ -141,3 +141,28 @@ Cache-Control: public, max-age=3600
 ### ETag
 
 Уникальный идентификатор версии ресурса.
+
+## Authentication vs Authorization
+
+Authentication - кто ты?
+Authorization - что тебе разрешено?
+
+401 Unauthorized - не аутентифицирован
+403 Forbidden - аутентифицирован, но нет прав
+
+## Cookie Flags
+
+HttpOnly
+
+- запрещает доступ через JavaScript
+
+Secure
+
+- отправляется только по HTTPS
+
+SameSite
+
+- контролирует отправку cookie между сайтами
+- Strict
+- Lax
+- None
