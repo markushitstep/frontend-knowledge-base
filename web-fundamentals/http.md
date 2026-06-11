@@ -112,17 +112,43 @@ HTTPS использует TLS/SSL шифрование и защищает да
 
 ## HTTP Caching
 
-Кеширование позволяет браузеру или промежуточным серверам сохранять ресурсы и не запрашивать их повторно у сервера.
+HTTP Caching — механизм кеширования, работающий через HTTP-заголовки ответа сервера.
 
-Основные преимущества:
+Позволяет браузеру и промежуточным серверам сохранять ответы и ресурсы, чтобы не выполнять повторные запросы к серверу.
+
+Важно:
+
+HTTP Cache настраивается сервером.
+
+Если сервер не отправляет заголовки:
+
+```http
+Cache-Control
+ETag
+Last-Modified
+```
+
+то полноценное HTTP кеширование работать не будет.
+
+---
+
+## Преимущества
 
 - уменьшение нагрузки на сервер
+- уменьшение количества запросов
 - ускорение загрузки страниц
 - снижение сетевого трафика
+- улучшение UX
 
-### Cache-Control
+---
 
-Основной заголовок управления кешем.
+## Основной заголовок
+
+```http
+Cache-Control
+```
+
+Через него сервер управляет правилами кеширования.
 
 Пример:
 
@@ -130,17 +156,305 @@ HTTPS использует TLS/SSL шифрование и защищает да
 Cache-Control: public, max-age=3600
 ```
 
-Значение:
+---
 
-- public — кешировать могут браузер и CDN
-- private — только браузер пользователя
-- no-cache — перед использованием нужно проверить актуальность у сервера
-- no-store — вообще не сохранять
-- max-age — время жизни кеша в секундах
+## Cache-Control Values
 
-### ETag
+### public
 
-Уникальный идентификатор версии ресурса.
+Кешировать могут:
+
+- Browser Cache
+- CDN Cache
+
+Пример:
+
+```http
+Cache-Control: public, max-age=3600
+```
+
+Подходит для:
+
+```txt
+CSS
+JS
+Fonts
+Images
+Public API Data
+Countries
+Categories
+Blog Posts
+```
+
+---
+
+### private
+
+Кешировать может только браузер пользователя.
+
+CDN кешировать не должен.
+
+Пример:
+
+```http
+Cache-Control: private, max-age=300
+```
+
+Подходит для:
+
+```txt
+User Profile
+User Settings
+Orders
+Notifications
+```
+
+---
+
+### no-cache
+
+Разрешено хранить в кеше.
+
+Перед использованием необходимо проверить актуальность на сервере.
+
+Пример:
+
+```http
+Cache-Control: no-cache
+```
+
+Подходит для:
+
+```txt
+Часто обновляемые данные
+```
+
+---
+
+### no-store
+
+Запрещает любое кеширование.
+
+Пример:
+
+```http
+Cache-Control: no-store
+```
+
+Подходит для:
+
+```txt
+Платежи
+Банковские данные
+Одноразовые токены
+```
+
+---
+
+### max-age
+
+Время жизни кеша в секундах.
+
+Пример:
+
+```http
+Cache-Control: max-age=3600
+```
+
+Означает:
+
+```txt
+Хранить 1 час
+```
+
+# Types Of Cache
+
+## HTTP Cache
+
+Настраивается сервером через:
+
+```http
+Cache-Control
+ETag
+Last-Modified
+```
+
+Работает на уровне:
+
+```txt
+Browser Cache
+CDN Cache
+```
+
+---
+
+## App Cache
+
+Настраивается фронтендом.
+
+Примеры:
+
+```txt
+TanStack Query
+RTK Query
+Redux Cache
+```
+
+Пример:
+
+```js
+useQuery({
+  queryKey: ["users"],
+  queryFn: getUsers,
+  staleTime: 300000,
+});
+```
+
+Сервер может вообще ничего не знать про кеширование.
+
+---
+
+## Server Cache
+
+Кеширование на стороне сервера.
+
+Пример Next.js:
+
+```js
+fetch(url, {
+  next: {
+    revalidate: 3600,
+  },
+});
+```
+
+или
+
+```js
+fetch(url, {
+  cache: "force-cache",
+});
+```
+
+Кеш хранится на сервере Next.js.
+
+---
+
+# What To Cache
+
+## HTTP Cache
+
+Лучше всего подходит для:
+
+```txt
+CSS
+JS
+Fonts
+Images
+Public API Data
+```
+
+---
+
+## CDN Cache
+
+Лучше всего подходит для:
+
+```txt
+CSS
+JS
+Fonts
+Images
+Videos
+Public Content
+```
+
+---
+
+## App Cache
+
+Лучше всего подходит для:
+
+```txt
+User Profile
+User Settings
+User Notifications
+User Orders
+API Responses
+```
+
+---
+
+## Server Cache (Next.js)
+
+Лучше всего подходит для:
+
+```txt
+Public Pages
+Blog Posts
+Countries
+Categories
+SEO Pages
+```
+
+---
+
+# Combining Cache Layers
+
+Кеширование часто используется одновременно на нескольких уровнях.
+
+Пример:
+
+```txt
+User
+↓
+Browser Cache
+↓
+CDN Cache
+↓
+Next.js Cache
+↓
+Database
+```
+
+---
+
+Пример реального проекта:
+logo.png
+
+```txt
+Browser Cache
++
+CDN Cache
+```
+
+---
+
+Countries API
+
+```txt
+HTTP Cache
++
+CDN Cache
++
+Next.js Cache
+```
+
+---
+
+User Profile
+
+```txt
+React Query Cache
++
+HTTP Private Cache
+```
+
+---
+
+Важно:
+HTTP Cache и App Cache не конкурируют друг с другом.
+Очень часто они работают одновременно.
 
 ## Authentication vs Authorization
 
